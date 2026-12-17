@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoneyFlow Premium</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:#fff}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
+.btn{background:#22c55e;color:#fff;border:0;padding:12px 16px;border-radius:12px;width:100%;font-weight:700}
+input,select{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;background:#334155;color:#fff}
+.pin{display:flex;gap:8px;justify-content:center}.pin button{width:56px;height:56px;border-radius:50%;border:0;background:#334155;color:#fff;font-size:20px}
+</style></head><body>
+<div class="wrap" id="lock">
+<h2 style="text-align:center">MoneyFlow Premium</h2><p style="text-align:center">Masukkan PIN</p>
+<div class="pin" id="dots" style="font-size:28px;text-align:center;margin:16px">••••••</div>
+<div class="pin">
+<button onclick="p('1')">1</button><button onclick="p('2')">2</button><button onclick="p('3')">3</button><br>
+<button onclick="p('4')">4</button><button onclick="p('5')">5</button><button onclick="p('6')">6</button><br>
+<button onclick="p('7')">7</button><button onclick="p('8')">8</button><button onclick="p('9')">9</button><br>
+<button onclick="pin=''">C</button><button onclick="p('0')">0</button><button onclick="check()">✓</button>
+</div></div>
+
+<div class="wrap" id="app" style="display:none">
+<h2>MoneyFlow</h2>
+<div class="card"><div>Saldo</div><h1 id="saldo">Rp 0</h1><div id="info"></div></div>
+<div class="card">
+<input id="nama" placeholder="Keterangan"><input id="nominal" type="number" placeholder="Nominal">
+<select id="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select>
+<button class="btn" onclick="tambah()">+ Tambah Transaksi</button></div>
+<div class="card" id="list"></div>
+<button class="btn" style="background:#475569" onclick="if(confirm('Hapus semua?')){localStorage.removeItem('mf');render()}">Reset</button>
+</div>
+<script>
+let pin='';
+function p(n){if(pin.length<6){pin+=n;document.getElementById('dots').textContent='•'.repeat(pin.length)+'•'.repeat(6-pin.length)}}
+function check(){if(pin==='123456'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render()}else{alert('PIN salah');pin=''}}
+let data=JSON.parse(localStorage.getItem('mf')||'[]');
+function save(){localStorage.setItem('mf',JSON.stringify(data))}
+function fmt(n){return 'Rp '+n.toLocaleString('id-ID')}
+function tambah(){let nama=document.getElementById('nama').value,nom=+document.getElementById('nominal').value,j=document.getElementById('jenis').value;if(!nama||!nom)return alert('Isi dulu');data.unshift({nama,nom,j,t:new Date().toLocaleDateString('id-ID')});save();render();document.getElementById('nama').value='';document.getElementById('nominal').value=''}
+function render(){let m=0,k=0;data.forEach(d=>d.j==='masuk'?m+=d.nom:k+=d.nom);document.getElementById('saldo').textContent=fmt(m-k);document.getElementById('info').textContent='Masuk '+fmt(m)+' • Keluar '+fmt(k);document.getElementById('list').innerHTML=data.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155"><span>${d.nama}<br><small>${d.t}</small></span><b style="color:${d.j==='masuk'?'#4ade80':'#f87171'}">${d.j==='masuk'?'+':'-'}${fmt(d.nom)}</b></div>`).join('')||'Belum ada transaksi'}
+</script></body></html>
